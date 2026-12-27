@@ -1,0 +1,28 @@
+name: GitProof Cryptographic Provenance
+
+on:
+  push:
+    branches: [main, master, develop]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  notarize:
+    name: Seal Commit Tree & Stamp PR
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Cryptographically Seal Repository
+        id: gitproof
+        uses: LEGEND-Rail/gitproof-action@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
